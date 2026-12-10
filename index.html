@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CSM Portfolio Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a CSM's portfolio dashboard, readable in two minutes, then the operating detail behind it
+   IDEA the executive pack: finding, KPIs against target, revenue bridge, risk register, what I'm doing this week
+   PICTURE an ARR bridge beside an ARR-at-risk trend, KPI tiles with sparklines above
+   COLOUR white, near-black ink, one sober blue for data, red only for risk and misses, amber for watch; night #0f1115
+   TYPE Inter Tight 700 for headings and figures, Inter for text
+   LAYOUT summary band first (title, KPIs, two charts, risk register, ops charts + my week); operating sections below; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1115);--ink:light-dark(#111827,#e8eaee);--mut:light-dark(#5b6472,#9aa3b2);--line:light-dark(#e3e6eb,#262b33);--soft:light-dark(#f5f7fa,#171b21);--blue:light-dark(#1f4fa3,#78a2f0);--tint:light-dark(#c9d8f2,#2a3b5c);--red:light-dark(#c8102e,#ff5d6c);--redt:light-dark(#fbe3e6,#3a1d22);--amber:light-dark(#a15c00,#f0a447);--grey:light-dark(#9aa1ab,#5f6670)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,52px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,3.8vw,42px)}
+h2{font-size:clamp(22px,2.4vw,26px)}
+h3{font-size:16px;font-weight:600;margin:0 0 4px}
+p{margin:0 0 12px}
+.side p,.tcols p,.draft{max-width:72ch}
+.note{font-size:13px;color:var(--mut)}
+.tnotes{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;margin-top:12px}.tnotes p{max-width:none;margin:0}.panel.wide p{max-width:none}
+@media(max-width:760px){.tnotes{grid-template-columns:minmax(0,1fr);gap:8px}}
+.red{color:var(--red)}.blue{color:var(--blue)}
+.meta{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 24px;font-size:13px;color:var(--mut);padding-bottom:14px;margin-bottom:22px;border-bottom:1px solid var(--line)}
+.meta b{color:var(--ink);font-weight:600}
+.byline{font-size:14px;color:var(--mut);margin:6px 0 18px}
+.lede{font-size:17px;margin-top:14px}
+/* KPI tiles */
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:26px}
+.kpi{background:var(--bg);padding:16px 16px 12px;display:flex;flex-direction:column;gap:2px}
+@media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi .l{font-size:13px;color:var(--mut)}
+.kpi .big{font-size:clamp(26px,2.6vw,32px);white-space:nowrap}
+.kpi .d{font-size:13px;font-weight:600}
+.kpi .d.good{color:var(--blue)}.kpi .d.bad{color:var(--red)}
+.kpi .t{font-size:13px;color:var(--mut)}
+.kpi svg{width:100%;height:34px;margin-top:auto;padding-top:8px;display:block;box-sizing:content-box}
+.sp{fill:none;stroke:var(--blue);stroke-width:2;vector-effect:non-scaling-stroke}.sp.bad{stroke:var(--red)}
+/* panels and charts */
+.grid2{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:20px}
+.sect{margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}.sect h2{margin:0}.sect .sub{margin:6px 0 0;font-size:15px;color:var(--mut)}
+.grid3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-top:20px}.grid3>.asks,.grid3>.wide{grid-column:1/-1}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:18px}
+.panel h3{margin-bottom:2px}
+.panel .sub{font-size:13px;color:var(--mut);margin:0 0 8px}
+.fig{position:relative;min-height:260px}.fig.sm{min-height:200px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.nov{position:relative;margin-top:8px;border-top:1.5px solid var(--ink)}
+.nr{display:grid;grid-template-columns:13rem minmax(0,1fr) 8rem;gap:14px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);cursor:pointer;outline:none}
+.nr:hover,.nr:focus-visible,.nr.on{background:var(--soft)}
+.nb{position:relative;height:18px}.nb i{position:absolute;left:0;top:0;bottom:0;background:var(--tint);border-radius:3px}.nb i.hot{background:var(--red)}.nb i.sea{background:var(--blue)}
+.nb s{position:absolute;top:-4px;bottom:-4px;border-left:2px solid var(--ink)}
+.nv{text-align:right;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+.tip{position:absolute;z-index:2;width:270px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;box-shadow:0 6px 20px rgb(0 0 0/.12);font-size:13px;line-height:1.45;pointer-events:none}.tip b{display:block;font-size:14px}.tip p{margin:6px 0 0;color:var(--mut)}
+@media(max-width:600px){.nr{grid-template-columns:minmax(0,1fr) 7rem}.nb{grid-column:1/-1;order:3}}
+.ch text{font:13px Inter,system-ui,sans-serif;fill:var(--mut)}
+.ch text.v{fill:var(--ink);font-weight:600}
+.ch text.r{fill:var(--red);font-weight:600}
+.ch text.lb{paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.ch .grid{stroke:var(--line);stroke-width:1}
+.ch .conn{stroke:var(--grey);stroke-dasharray:3 3}
+.ch .f-ink{fill:var(--ink)}.ch .f-blue{fill:var(--blue)}.ch .f-red{fill:var(--red)}.ch .f-tint{fill:var(--tint)}
+.ch .l-red{fill:none;stroke:var(--red);stroke-width:2.5}.ch .l-ink{fill:none;stroke:var(--ink);stroke-width:2.5}
+.ch .a-red{fill:var(--red);opacity:.1}
+.ch .tgt{stroke:var(--red);stroke-width:1.5;stroke-dasharray:5 4}
+.asks{background:var(--soft);border-color:transparent}
+.asks ol{margin:6px 0 0;padding-left:22px}.asks li{margin-bottom:12px}
+.asks li b{display:block}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;font-weight:600;color:var(--mut);text-align:left;padding:8px;border-bottom:1.5px solid var(--ink)}
+td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pick tbody tr{cursor:pointer}.pick tbody tr:hover{background:var(--soft)}
+tr.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--blue)}
+.st{display:inline-block;font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.st.off{background:var(--redt);color:var(--red)}.st.risk{background:light-dark(#fdf0dc,#3a2c14);color:var(--amber)}.st.on{background:var(--soft);color:var(--blue)}
+.tags{font-size:13px;color:var(--mut)}
+.scroll{overflow-x:auto}
+nav.scroll{display:block;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);z-index:5}.navin{display:flex;gap:6px}.navin a:first-child{margin-left:-12px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:9px 12px;border-radius:6px}
+nav.scroll a:hover{background:var(--soft)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+/* operating detail */
+.part{background:var(--soft);border-block:1px solid var(--line)}
+.part h2{font-size:clamp(24px,2.8vw,30px)}
+section{border-top:1px solid var(--line)}
+.job{color:var(--mut);margin-top:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:22px}
+.tcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;margin-top:8px}.tcols>div>:first-child{margin-top:0}
+@media(max-width:760px){.tcols{grid-template-columns:minmax(0,1fr);gap:8px}}
+.side{background:var(--soft);padding:20px;border-radius:10px}
+
+.chip{display:inline-block;font-size:12px;font-weight:600;padding:1px 8px;border-radius:4px;margin-right:6px;vertical-align:1px}
+.chip.ai{background:var(--blue);color:var(--bg)}.chip.me{border:1.5px solid var(--ink);color:var(--ink)}
+.meter{display:inline-block;width:70px;height:8px;background:var(--line);border-radius:4px;overflow:hidden;vertical-align:1px;margin-right:8px}
+.meter i{display:block;height:100%;background:var(--grey)}.meter i.risk{background:var(--red)}.meter i.watch{background:var(--amber)}
+.sig{display:grid;grid-template-columns:9.5em minmax(0,1fr) 2.2em;gap:8px;align-items:center;font-size:14px;margin-bottom:6px}.sig .meter{width:100%;margin:0}
+.draft{white-space:pre-wrap;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px;font-size:15px;margin:10px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button.b{font:inherit;font-size:15px;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+button.b:hover{border-color:var(--ink)}
+button.b[aria-pressed=true],button.b.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}
+button.b:focus-visible,tbody tr:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button.b:disabled{opacity:.5;cursor:wait}
+.facts{margin:0;padding:0;list-style:none;border-top:1.5px solid var(--ink)}
+.facts li{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts b{font-weight:600;color:var(--mut);font-size:13px;padding-top:2px}
+details{margin-top:12px;font-size:14px}summary{cursor:pointer;font-weight:600;min-height:32px}
+details pre{white-space:pre-wrap;font:13px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);padding:10px;border:1px solid var(--line);margin:8px 0 0}
+.mods{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mod{font-size:12px;padding:3px 9px;border-radius:999px;border:1.5px solid var(--blue);color:var(--blue);white-space:nowrap}.mod.m2{background:var(--blue);color:var(--bg)}.mod.m1{background:var(--tint);border-color:var(--tint);color:var(--ink)}.mod.m0{border-color:var(--line);color:var(--mut)}
+footer{background:var(--soft);border-top:1px solid var(--line)}
+footer dl{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr);gap:6px 16px;font-size:13px;margin:0 0 16px}
+footer dt{font-weight:600}footer dd{margin:0;color:var(--mut)}
+a{color:inherit}
+.tlink{color:var(--blue);font-weight:600;white-space:nowrap}
+.sum{min-width:22ch}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 6px;text-align:right}.stack td::before{content:attr(data-l);font-size:13px;color:var(--mut);text-align:left;flex:none}.facts li{grid-template-columns:minmax(0,1fr)}.sig{grid-template-columns:7.5em minmax(0,1fr) 2em}footer dl{grid-template-columns:minmax(0,1fr)}}
+@page{size:1200px 1700px;margin:36px 0}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.scroll,.btns,.tip,details{display:none!important}.panel,.kpi,tr,.nr,.asks li,#tdet,.grid3>div{break-inside:avoid}h2,h3,.sect{break-after:avoid}.band{padding-block:24px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+
+<header class="band" id="summary"><div class="wrap">
+  <h1>CSM Portfolio Dashboard</h1>
+  <p class="byline">Shreya Ranch</p>
+  <p class="lede">I manage 12 accounts worth $632k a year. Three of them, worth $245k, are at risk. This week I'm focused on those three.</p>
+  <p class="note">Portfolio concept, not affiliated with or endorsed by Deel. All accounts and figures are fictional samples.</p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="panel"><h3>ARR is up $48k this year</h3><p class="sub">Upsells more than made up for what we lost. 1 Jan to today, $k. Axis starts at $500k.</p><div class="fig"><svg class="ch" id="cBridge" role="img" aria-label="ARR bridge: 584k on 1 January, plus 78k expansion, minus 18k contraction, minus 12k churn, 632k today"></svg></div></div>
+    <div class="panel"><h3>ARR at risk went from $49k in June to $245k</h3><p class="sub">ARR in accounts with health under 55, month end, $k.</p><div class="fig"><svg class="ch" id="cRisk" role="img" aria-label="ARR at risk by month, rising from 49k in June to 245k today"></svg></div></div>
+  </div>
+
+  <div class="sect"><h2>Accounts at risk</h2><p class="sub">Three accounts, $245k of ARR. Each one has a different problem, so each gets its own plan.</p></div>
+  <div class="panel" style="margin-top:16px"><h3>Risk register</h3><p class="sub">Click a ticket number to see the full ticket.</p>
+    <div class="scroll"><table class="stack"><thead><tr><th>Account</th><th class="n">ARR</th><th>Renewal</th><th>Summary</th><th>Ticket link</th><th>Ticket owner</th><th>Status</th></tr></thead><tbody id="reg"></tbody></table></div>
+  </div>
+
+  <div class="panel asks" style="margin-top:20px"><h3>What I'm doing this week</h3>
+    <ol>
+      <li><b>Vantor: value call with the account executive, Wed 9 Dec.</b>Show what they run on the platform today and offer a 60-day plan to use HRIS and time off before their February renewal.</li>
+      <li><b>Lumacart: keep them informed while payroll ops fixes the Brazil error before Thu 10 Dec.</b>Update Ana, their People Ops lead, by 3 pm today, confirm the corrected figures together, then explain what caused it and what changed.</li>
+      <li><b>Tidewater: help them stop chasing payments.</b>Share the Payments team's trace on the missing Mexico transfer, then turn on payment-status notifications and train their admins to track payments themselves.</li>
+    </ol>
+  </div>
+  <div class="sect"><h2>Ticket trend and SLA</h2><p class="sub">Tickets from my accounts went up 34% in November and my replies slipped. Most of the jump came from two kinds of question.</p></div>
+  <div class="grid3" style="margin-top:16px">
+    <div class="panel"><h3>November tickets jumped 34%</h3><p class="sub">Tickets per month from my 12 accounts.</p><div class="fig sm"><svg class="ch" id="cTix" role="img" aria-label="Tickets per month, January to November, peaking at 312 in November"></svg></div></div>
+    <div class="panel"><h3>My replies slipped below target</h3><p class="sub">Customer emails I answered within 1 business day, in the customer's time zone. Dashed line: 95% target.</p><div class="fig sm"><svg class="ch" id="cFr" role="img" aria-label="Share of customer emails answered within 1 business day, by month: 96 to 98 percent most of the year, 91 percent in November against a 95 percent target"></svg></div></div>
+    <div class="panel wide"><h3>Ticket type</h3><p class="sub">November tickets by type (312 in total). Black tick: October. Hover or tap a row for the cause.</p>
+      <div id="nov" class="nov"></div>
+      <p class="note" style="margin-top:10px">Year-end questions tripled. That happens every December. Invoice questions doubled, and that isn't seasonal, so I'm taking it to Billing.</p>
+    </div>
+  </div>
+</div></header>
+
+<nav class="scroll" aria-label="Sections"><div class="wrap navin"><a href="#summary">Summary</a><a href="#triage">My tickets</a></div></nav>
+
+
+<section class="band" id="triage"><div class="wrap">
+  <h2>My tickets this morning</h2>
+  <p class="job">Eight tickets came in overnight from my accounts. Support answers them. I go through them every morning to catch anything that could hurt a renewal, and I step in when an account needs me.</p>
+  <div class="btns" role="group" aria-label="Order"><button class="b" id="ordAi" aria-pressed="true">By priority</button><button class="b" id="ordTime" aria-pressed="false">By time</button></div>
+  <div class="two">
+    <div><table class="stack pick" id="tq"><thead><tr><th class="n">#</th><th>Account</th><th>Request</th><th>AI tags</th><th class="n">ARR</th></tr></thead><tbody></tbody></table>
+    <div class="tnotes"><p class="note"><b>Urgency:</b> P1 = payroll is wrong or a renewal is at risk · P2 = the customer is waiting on something with a date · P3 = a how-to question with no deadline.</p>
+    <p class="note"><b>Priority score:</b> urgency (P1 40, P2 25, P3 10) + renewal closeness (20 if within 30 days, falling to 0 at 6 months) + sentiment (negative 15, frustrated 10, confused 5) + churn language (20) + ARR (1 point per $10k, up to 10). I can override any score.</p></div></div>
+    <aside class="side" id="tdet" aria-live="polite"></aside>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <h3 style="margin-bottom:10px">Definitions</h3>
+  <dl>
+    <dt>Gross revenue retention</dt><dd>(ARR on 1 Jan − contraction − churn) ÷ ARR on 1 Jan. Expansion excluded.</dd>
+    <dt>Net revenue retention</dt><dd>(ARR on 1 Jan + expansion − contraction − churn) ÷ ARR on 1 Jan, for the same accounts.</dd>
+    <dt>ARR at risk</dt><dd>ARR of accounts with a health score under 55.</dd>
+    <dt>Health score</dt><dd>Weighted average of adoption, support load, payroll accuracy, sentiment and growth, each 0 to 100.</dd>
+    <dt>Urgency (P1–P3)</dt><dd>How fast a ticket needs action. P1: payroll is wrong or a renewal is at risk. P2: the customer is waiting on something with a date. P3: a how-to question with no deadline.</dd>
+    <dt>On-time replies</dt><dd>Share of customer emails I answered within my targets, in the customer's business hours: urgent the same business day, normal within 1 business day, low within 2. The chart tracks the 1-business-day target.</dd>
+  </dl>
+  <p class="note">I built this to show how I'd work as a Customer Success Manager. Some of the workflows come from Deel's public <a href="https://jobs.deel.com/deel/job-details/4b56bb1d-b01b-4096-93f8-4ec66d4de4d8/overview">Customer Operations Manager I posting</a>, read 5 Dec 2026. Statutory dates: Brazil 13th salary second installment by 20 Dec, Mexico aguinaldo by 20 Dec, Philippines 13th-month pay by 24 Dec. All accounts, people and numbers are made up. The AI text is written as an example, not live output.</p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+/* ---------- executive data ---------- */
+const ARRS=[584,588,590,597,601,604,610,615,619,624,628,632];
+const NRRS=[101,102,102.8,103.5,104.2,104.9,105.6,106.1,106.8,107.4,107.9,108.2];
+const GRRS=[98.9,98.5,98.1,97.6,97,96.6,96.3,95.9,95.6,95.3,95.1,94.9];
+const RISK=[62,58,71,66,54,49,57,88,96,149,184,245];
+const ACC=[98.6,98.9,98.4,98.8,99,98.7,98.5,98.2,97.9,97.4,97.1];
+const TIX=[241,226,238,229,244,236,231,247,252,233,312];
+const FR=[97,96,97,96,97,98,97,98,97,97,91];
+const KP=[{l:'Portfolio ARR',v:'$632k',d:'+8.2% since 1 Jan',g:1,t:'12 accounts',s:ARRS},
+{l:'Net revenue retention',v:'108.2%',d:'Target 105%',g:1,t:'Year to date',s:NRRS},
+{l:'Gross revenue retention',v:'94.9%',d:'Target 95%, 0.1 pt short',g:0,t:'Year to date, falling since Jan',s:GRRS},
+{l:'ARR at risk',v:'$245k',d:'5× June\'s $49k',g:0,t:'39% of ARR, 3 accounts',s:RISK},
+{l:'Payroll runs, no corrections',v:'97.1%',d:'Target 98%',g:0,t:'November · owned by payroll ops',s:ACC},
+{l:'Replies within 1 business day',v:'91%',d:'Target 95%',g:0,t:'November, my customer emails',s:FR}];
+const spark=(s,bad)=>{const mn=Math.min(...s),mx=Math.max(...s),n=s.length-1;return `<svg viewBox="0 0 100 34" preserveAspectRatio="none" aria-hidden="true"><polyline class="sp${bad?' bad':''}" points="${s.map((v,i)=>`${(i/n*100).toFixed(1)},${(31-(v-mn)/(mx-mn||1)*28).toFixed(1)}`).join(' ')}"/></svg>`};
+$('kpis').innerHTML=KP.map(k=>`<div class="kpi"><span class="l">${k.l}</span><span class="big">${k.v}</span><span class="d ${k.g?'good':'bad'}">${k.d}</span><span class="t">${k.t}</span>${spark(k.s,!k.g)}</div>`).join('');
+
+const REG=[['Vantor Fintech',61,'19 Feb 2027','Their CFO is comparing other providers before renewal.','Walk them through what they get today and help them use more of it.','vant','CS-4821','Me, with the account executive','off','Off track'],
+['Lumacart',96,'Jul 2027','Their payroll was wrong twice in two months.','Keep them updated while payroll ops fixes the Brazil pay, then explain what went wrong.','luma','CS-4817','Brazil payroll team','risk','At risk'],
+['Tidewater Logistics',88,'Apr 2027','Their team keeps asking where payments are.','Share the payment trace and show them how to track payments themselves.','tide','CS-4809','Payments team','risk','At risk']];
+$('reg').innerHTML=REG.map(r=>`<tr><td><b>${r[0]}</b></td><td class="n">$${r[1]}k</td><td style="white-space:nowrap">${r[2]}</td><td class="sum"><span><b>Problem:</b> ${r[3]}<br><b>Plan:</b> ${r[4]}</span></td><td><a href="#triage" class="tlink" data-acc="${r[5]}">${r[6]}</a></td><td>${r[7]}</td><td><span class="st ${r[8]}">${r[9]}</span></td></tr>`).join('');
+$('reg').addEventListener('click',e=>{const l=e.target.closest('.tlink');if(!l)return;const i=T.findIndex(t=>t.a==l.dataset.acc);if(i>=0){tsel=i;rT()}});
+
+/* ---------- charts ---------- */
+const chart=(id,draw)=>{const s=$(id);const f=()=>{const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=draw(W,H)};const ro=new ResizeObserver(f);ro.observe(s);f()};
+const BR=[['1 Jan',584,'t'],['Expansion',78,'u'],['Contraction',-18,'d'],['Churn',-12,'d'],['Today',632,'t']];
+chart('cBridge',(W,H)=>{const m={l:46,r:6,t:26,b:28},y0=500,y1=680,ih=H-m.t-m.b,iw=W-m.l-m.r,Y=v=>m.t+ih-(v-y0)/(y1-y0)*ih,bw=iw/BR.length;let run=0,o='';
+ [500,550,600,650].forEach(g=>o+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${m.l-8}" y="${Y(g)+4}" text-anchor="end">$${g}k</text>`);
+ BR.forEach(([n,v,k],i)=>{let a,b;if(k=='t'){a=y0;b=v;run=v}else{a=run;b=run+v;run=b}const top=Math.max(a,b),bot=Math.min(a,b),w=Math.min(bw*.62,90),x=m.l+i*bw+(bw-w)/2;
+  o+=`<rect x="${x}" y="${Y(top)}" width="${w}" height="${Math.max(2,Y(bot)-Y(top))}" class="${k=='t'?'f-ink':k=='u'?'f-blue':'f-red'}" rx="2"/>`;
+  o+=`<text class="${k=='d'?'r':'v'}" x="${x+w/2}" y="${Y(top)-8}" text-anchor="middle">${k=='t'?'$'+v+'k':(v>0?'+':'−')+'$'+Math.abs(v)+'k'}</text>`;
+  o+=`<text x="${x+w/2}" y="${H-8}" text-anchor="middle">${W<430&&n=='Contraction'?'Contr.':W<430&&n=='Expansion'?'Expan.':n}</text>`;
+  if(i<BR.length-1){const nx=m.l+(i+1)*bw+(bw-w)/2;o+=`<line class="conn" x1="${x+w}" x2="${nx}" y1="${Y(run)}" y2="${Y(run)}"/>`}});
+ return o});
+chart('cRisk',(W,H)=>{const m={l:46,r:W<480?56:80,t:22,b:28},mx=280,ih=H-m.t-m.b,iw=W-m.l-m.r,X=i=>m.l+i*iw/11,Y=v=>m.t+ih-v/mx*ih;let o='';
+ [0,100,200].forEach(g=>o+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${m.l-8}" y="${Y(g)+4}" text-anchor="end">$${g}k</text>`);
+ const pts=RISK.map((v,i)=>`${X(i)},${Y(v)}`);
+ o+=`<path class="a-red" d="M${X(0)},${Y(0)} L${pts.join(' L')} L${X(11)},${Y(0)} Z"/><polyline class="l-red" points="${pts.join(' ')}"/>`;
+ o+=`<circle cx="${X(11)}" cy="${Y(245)}" r="5" class="f-red"/><text class="r lb" x="${X(11)+10}" y="${Y(245)+5}">$245k</text><text x="${X(11)+10}" y="${Y(245)+22}">today</text>`;
+ o+=`<circle cx="${X(5)}" cy="${Y(49)}" r="4" class="f-ink"/><text class="v lb" x="${X(5)}" y="${Y(49)-12}" text-anchor="middle">$49k</text>`;
+ MO.forEach((mo,i)=>{if(W<520&&i%2&&i<11)return;o+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${i==11?'Now':W<520?mo[0]:mo}</text>`});
+ return o});
+chart('cTix',(W,H)=>{const m={l:36,r:4,t:22,b:26},mx=350,ih=H-m.t-m.b,iw=W-m.l-m.r,bw=iw/11,Y=v=>m.t+ih-v/mx*ih;let o='';
+ [0,100,200,300].forEach(g=>o+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${m.l-6}" y="${Y(g)+4}" text-anchor="end">${g}</text>`);
+ TIX.forEach((v,i)=>{const w=bw*.66,x=m.l+i*bw+(bw-w)/2,last=i==10;o+=`<rect x="${x}" y="${Y(v)}" width="${w}" height="${Y(0)-Y(v)}" class="${last?'f-blue':'f-tint'}" rx="2"/>`;
+  if(last)o+=`<text class="v" x="${x+w/2}" y="${Y(v)-6}" text-anchor="middle">312</text>`;
+  if(i%2==0||last)o+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle">${MO[i][0]}</text>`});
+ return o});
+/* November breakdown */
+const NOV=[{n:'Year-end pay and tax forms',v:64,o:21,k:'sea',why:'13th-month pay in Brazil, Mexico and the Philippines, plus year-end tax forms. Expected every December.'},
+{n:'Invoice and FX confusion',v:52,o:24,k:'hot',why:'Prorated pay for new hires and exchange-rate moves on payroll funding. Not seasonal, so I\'m raising it with Billing.'},
+{n:'Other',v:50,o:52,why:'Small one-off questions with no repeated cause.'},
+{n:'Onboarding documents',v:47,o:44,why:'Missing employee documents close to start dates: tax IDs, bank details, health insurer.'},
+{n:'Contractor payment status',v:41,o:38,why:'"Where is the payment?" when a transfer takes longer than the customer expects.'},
+{n:'Time-off sync',v:33,o:35,why:'Time-off balances not matching the customer\'s HR tool. Slightly down.'},
+{n:'Equipment shipping',v:25,o:19,why:'Shipping-time questions as customers hire before the year end.'}];
+{const box=$('nov'),NM=70;
+ box.innerHTML=NOV.map((x,i)=>{const g=Math.round((x.v/x.o-1)*100);return `<div class="nr" tabindex="0" data-i="${i}"><b>${x.n}</b><span class="nb"><i class="${x.k||''}" style="width:${x.v/NM*100}%"></i><s style="left:${x.o/NM*100}%"></s></span><span class="nv">${x.v} <span class="${x.k=='hot'?'red':'note'}">${g>0?'+':''}${g}%</span></span></div>`}).join('')+'<div class="tip" id="novTip" hidden></div>';
+ const tip=$('novTip');
+ const show=r=>{box.querySelectorAll('.nr.on').forEach(e=>e.classList.remove('on'));r.classList.add('on');const x=NOV[+r.dataset.i],g=Math.round((x.v/x.o-1)*100);
+  tip.innerHTML=`<b>${x.n}</b>${x.v} tickets in November, ${Math.round(x.v/312*100)}% of all tickets. ${x.o} in October (${g>0?'+':''}${g}%).<p>${x.why}</p>`;tip.hidden=false;
+  const bb=box.getBoundingClientRect(),rb=r.getBoundingClientRect(),bar=r.querySelector('.nb').getBoundingClientRect(),tw=tip.offsetWidth;
+  let x0=bar.left-bb.left+bar.width*Math.min(1,x.v/70)+12;if(x0+tw>bb.width)x0=Math.max(0,bb.width-tw);tip.style.left=x0+'px';tip.style.top=(rb.bottom-bb.top+4)+'px'};
+ const hide=()=>{tip.hidden=true;box.querySelectorAll('.nr.on').forEach(e=>e.classList.remove('on'))};
+ box.addEventListener('pointerover',e=>{const r=e.target.closest('.nr');if(r)show(r)});
+ box.addEventListener('pointerdown',e=>{const r=e.target.closest('.nr');if(r)show(r)});
+ box.addEventListener('pointerleave',e=>{if(e.pointerType=='mouse')hide()});
+ box.addEventListener('focusin',e=>{const r=e.target.closest('.nr');if(r)show(r)});box.addEventListener('focusout',hide);
+ document.addEventListener('pointerdown',e=>{if(!box.contains(e.target))hide()});}
+chart('cFr',(W,H)=>{const m={l:40,r:40,t:22,b:26},lo=85,hi=100,ih=H-m.t-m.b,iw=W-m.l-m.r,X=i=>m.l+i*iw/10,Y=v=>m.t+ih-(v-lo)/(hi-lo)*ih;let o='';
+ [85,90,95,100].forEach(g=>o+=`<line class="grid" x1="${m.l}" x2="${W-m.r}" y1="${Y(g)}" y2="${Y(g)}"/><text x="${m.l-6}" y="${Y(g)+4}" text-anchor="end">${g}%</text>`);
+ o+=`<line class="tgt" x1="${m.l}" x2="${W-m.r}" y1="${Y(95)}" y2="${Y(95)}"/>`;
+ o+=`<polyline class="l-ink" points="${FR.map((v,i)=>`${X(i)},${Y(v)}`).join(' ')}"/><circle cx="${X(10)}" cy="${Y(91)}" r="5" class="f-red"/><text class="r lb" x="${X(10)}" y="${Y(91)+20}" text-anchor="middle">91%</text>`;
+ FR.forEach((v,i)=>{if(i%2==0||i==10)o+=`<text x="${X(i)}" y="${H-7}" text-anchor="middle">${MO[i][0]}</text>`});
+ return o});
+
+/* ---------- operating data ---------- */
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const START=D('2026-12-07'),SPAN=D('2026-12-31')-START;
+const pct=s=>(D(s)-START)/SPAN*100;
+const dn=s=>D(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'});
+const Wt=[.25,.2,.25,.15,.15],SIG=['Adoption','Support load','Payroll accuracy','Sentiment','Growth'];
+const MODS=['Payroll','Contr.','HRIS','Time off','Benefits','Equip.','Integr.'];
+const MODFULL=['Payroll and EOR','Contractors','HRIS','Time off','Benefits','Equipment','Integrations'];
+const OPP={vant:'They don\'t use Time off or Benefits, and only part of HRIS. These could replace tools they pay for elsewhere. That\'s my main argument for the renewal.',
+luma:'They already use 6 of 7 modules. The problem is trust, so I won\'t pitch anything new until the payroll is fixed.',
+tide:'Only payroll is fully used. If we finish HRIS setup and turn on payment notifications, their admins can answer payment questions themselves.',
+brig:'Three new hires in Germany and the UK, and they don\'t use Equipment yet. Good time to show it to them for onboarding.',
+halv:'The accounting integration is only partly set up. Introduce it in January, after the Germany hire starts.',
+sole:'Their Philippines team is growing and they don\'t use Benefits yet. I\'ll offer a short overview in January.',
+kair:'Uses all 7 modules. Could be a good account to ask for a referral.',
+pine:'They hire in 11 countries but don\'t use Equipment. Their question is a good reason to offer a 20-minute walkthrough.'};
+const modsHTML=a=>`<h3>Modules in use: ${a.used} of 7</h3><div class="mods">${[...a.m].map((v,i)=>`<span class="mod m${v}">${MODFULL[i]}</span>`).join('')}</div><p class="note" style="margin:6px 0 0">Filled: fully used · Light: partly used · Outline: not used</p>${OPP[a.id]?`<p><b>What I'd suggest:</b> ${OPP[a.id]}</p>`:''}`;
+const TIP=['Core payroll and EOR.','Pay contractors in the same place as employees. 30-minute setup session.','One record for every worker, with documents and org chart. 45-minute admin training.','Leave tracking across countries with local holiday calendars, replacing spreadsheets. 30-minute demo.','Local benefits options per country, timely before 2027 renewals. 30-minute overview with HR.','Order and recover laptops for new hires. 20-minute walkthrough.','Sync with accounting and HR tools to cut manual exports. 30 minutes with their ops admin.'];
+const A=[
+{id:'luma',ren:'2027-07-15',name:'Lumacart',ind:'E-commerce',w:140,c:9,arr:96,cut:'2026-12-10',s:[72,38,41,45,70],m:'2121021',why:'Payroll accuracy has dropped: two corrections in 60 days, and now a Brazil 13th-salary preview error days before cutoff. Adoption and growth are strong, so this is a trust problem, not a value problem.',act:['Fix the Brazil preview before Thu 10 Dec and confirm figures in writing','Run a root-cause review with Brazil payroll ops and share it with Lumacart','Offer a pre-cutoff check of the January run']},
+{id:'vant',ren:'2027-02-19',name:'Vantor Fintech',ind:'Fintech',w:85,c:6,arr:61,cut:'2026-12-14',s:[44,60,82,30,35],m:'2010000',why:'Low adoption (payroll plus partial HRIS), sentiment falling three months running, and a CFO-led provider review 74 days before renewal. Accuracy is fine, so the risk is perceived value.',act:['Joint call with the account executive and my manager this week','Build a value recap: payroll runs, countries, issues resolved, tools replaced','Propose a 60-day adoption plan for HRIS and time off']},
+{id:'tide',ren:'2027-04-10',name:'Tidewater Logistics',ind:'Logistics',w:300,c:3,arr:88,cut:'2026-12-09',s:[40,45,70,50,48],m:'2011000',why:'Largest headcount in the portfolio with 3 of 7 modules in use and three payment-status tickets in a month. Support load is high because admins can\'t self-serve answers.',act:['Close the Mexico payment trace with a clear reference','Turn on payment-status notifications for their admins','Train their ops team on self-serve payment tracking']},
+{id:'brig',ren:'2027-01-15',name:'Brightpath Health',ind:'Digital health',w:60,c:4,arr:38,cut:'2026-12-11',s:[55,52,79,58,60],m:'2021100',why:'Accuracy is good, but invoice questions keep coming and adoption sits at 55.',act:['Walk their finance lead through the invoice breakdown','Add them to the January invoice-explainer pilot']},
+{id:'halv',ren:'2027-09-01',name:'Halvard Robotics',ind:'Robotics',w:48,c:5,arr:33,cut:'2026-12-16',s:[62,66,90,70,88],m:'2022111',why:'Healthy and growing fast. The one thing to protect is the 4 Jan start for their first hire in Germany.',act:['Keep the Germany onboarding on track for 4 Jan','Introduce the accounting integration in January']},
+{id:'sole',ren:'2027-05-20',name:'Solenne Beauty',ind:'Consumer goods',w:120,c:7,arr:57,cut:'2026-12-17',s:[58,49,74,62,55],m:'2112010',why:'Support load is high around year-end questions; other signals are steady.',act:['Send a proactive year-end note for their Philippines team','Check in after the 22 Dec run']},
+{id:'kair',ren:'2027-08-10',name:'Kairo Labs',ind:'Software',w:210,c:14,arr:74,cut:'2026-12-15',s:[80,70,88,74,82],m:'2222112',why:'Strong on every signal, with heavy contractor use across 14 countries.',act:['Review long-term contractors for possible EOR conversion','Ask whether they would join a customer reference call']},
+{id:'pine',ren:'2027-03-31',name:'Pinecrest Games',ind:'Gaming',w:75,c:11,arr:41,cut:'2026-12-18',s:[48,80,92,81,75],m:'2210000',why:'Happy and accurate, but using 3 of 7 modules while hiring in 11 countries. The easiest adoption win in the portfolio.',act:['Equipment walkthrough next week','Time-off demo in January']},
+{id:'quil',ren:'2027-06-30',name:'Quillon Legal Tech',ind:'Legal tech',w:32,c:3,arr:19,cut:'2026-12-21',s:[66,74,85,68,40],m:'2022101',why:'Small and steady, but growth has stalled, which may mean hiring has paused.',act:['Ask about 2027 hiring plans at the next check-in','Share the hiring-in-new-countries guide if they plan to grow']},
+{id:'mari',ren:'2027-10-01',name:'Marisol Foods',ind:'Food',w:95,c:2,arr:29,cut:'2026-12-18',s:[60,58,76,64,62],m:'2111001',why:'Mexico-heavy team with aguinaldo due 20 Dec; middling scores across the board.',act:['Confirm aguinaldo amounts with their HR lead by 14 Dec','Offer a benefits overview for 2027']},
+{id:'fern',ren:'2027-11-15',name:'Fernhill Studio',ind:'Design agency',w:22,c:6,arr:14,cut:'2026-12-22',s:[85,90,95,88,70],m:'2222122',why:'The most engaged account: all 7 modules in use and very few tickets.',act:['Invite them to the customer advisory group','Ask for a referral']},
+{id:'orbi',ren:'2027-08-31',name:'Orbitly',ind:'SaaS',w:160,c:12,arr:82,cut:'2026-12-23',s:[78,72,86,76,80],m:'2221212',why:'Large, healthy and multi-country, with benefits fully used.',act:['Quarterly business review in January','Plan equipment for their 2027 hiring']}
+];
+A.forEach(a=>{a.score=Math.round(a.s.reduce((t,v,i)=>t+v*Wt[i],0));a.risk=a.score<55?'risk':a.score<70?'watch':'ok';a.days=Math.round((D(a.cut)-START)/864e5);a.rdays=Math.round((D(a.ren)-START)/864e5);a.used=[...a.m].filter(x=>x>0).length});
+const byId=Object.fromEntries(A.map(a=>[a.id,a]));
+
+/* triage */
+const T=[
+{a:'vant',t:'07:02',q:'Our CFO wants a comparison with other providers before renewal',cat:'Renewal risk',u:'P1',se:'negative',ch:1,ai:'Churn language ("comparison", "renewal"). Renewal in 74 days. Uses only payroll and part of HRIS. Two late-invoice complaints in Q3. Sentiment down three months in a row.',step:'Loop in my manager and the account executive today. Book a call with the CFO to go through what they get from us. Don\'t lead with a discount.',r:'Hi Daniel, thank you for telling us early. I\'d like to understand what\'s driving the review so we can be useful to your CFO. Could we set up 30 minutes this week? I\'ll bring a summary of what Vantor runs through the platform today, the two invoice issues from Q3 and what has changed since, and a couple of modules your team isn\'t using yet that may replace tools you pay for elsewhere.'},
+{a:'luma',t:'05:48',q:'13th salary preview for our Brazil team looks too high',cat:'Payroll accuracy',u:'P1',se:'frustrated',ai:'Preview for 14 Brazil employees appears to show the second 13th-salary installment without the November advance subtracted. Legal due date 20 Dec; account cutoff Thu 10 Dec. Second correction on this account in 60 days.',step:'Open an escalation with Brazil payroll ops and send a holding reply within the hour.',r:'Hi Ana, thanks for flagging this before the run. You\'re right to question the Brazil preview. We\'re checking whether the November advance was subtracted from the second 13th-salary installment for your 14 employees. I\'ve raised it with our Brazil payroll specialists as a priority and will update you by 3 pm today, and I\'ll confirm the corrected figures with you before your 10 Dec cutoff.'},
+{a:'tide',t:'05:10',q:'Contractor in Mexico hasn\'t received the 1 Dec payment',cat:'Payments',u:'P2',se:'frustrated',ai:'Payment released 1 Dec and still in transit, longer than usual for MXN. Third payment-status ticket from Tidewater this month; health 51.',step:'Ask the payments team for a bank trace. Give the customer a reference and a time for the next update.',r:'Hi Marco, I\'ve checked: the payment to Luis left on 1 Dec and is still showing in transit, which is longer than it should be. I\'ve asked our payments team to trace it with the bank and will send you the trace reference and an update by tomorrow at 12 pm.'},
+{a:'brig',t:'06:30',q:'Why is this month\'s invoice $4,812 higher?',cat:'Billing',u:'P2',se:'confused',ai:'Increase explained by three new hires in Germany and the UK (first prorated month) and an FX movement on GBP payroll funding. Nine other customers asked the same thing this month, so it\'s probably a pattern.',step:'Send the breakdown and log it under the invoice-confusion theme.',r:'Hi Priya, the increase comes from two things: three new hires who started mid-November, in their first prorated month, and a change in the exchange rate used to fund your UK payroll. I\'ve attached a line-by-line breakdown. If anything doesn\'t match your records, reply here and I\'ll go through it with you.'},
+{a:'halv',t:'07:15',q:'German hire starts 4 Jan. Is everything on track?',cat:'Onboarding',u:'P2',se:'neutral',ai:'Onboarding 60% complete: contract signed; tax ID and choice of statutory health insurer still missing. The holidays leave few working days before 4 Jan.',step:'Send the employee a checklist today; ask implementation for status by Friday.',r:'Hi Jonas, good news: the contract is signed. Two items are still outstanding from Lena: her tax ID and her choice of statutory health insurer. I\'ve sent her a short checklist today. Getting both by 18 Dec keeps her 4 Jan start on track over the holidays.'},
+{a:'sole',t:'06:55',q:'Will Philippines 13th month pay be in the December run?',cat:'Year-end',u:'P2',se:'neutral',ai:'Legal deadline 24 Dec. December run pays 22 Dec; 13th month is configured for all 18 Philippines employees.',step:'Confirm and close. Send the same answer to every account with Philippines staff before they ask.',r:'Hi Mae, yes. 13th-month pay for all 18 of your Philippines employees is set up in the December run, which pays on 22 Dec, ahead of the 24 Dec deadline. It will show as a separate line on each payslip.'},
+{a:'kair',t:'06:05',q:'Offboarding a contractor in India by Friday: what about the final invoice?',cat:'Offboarding',u:'P3',se:'neutral',ai:'Standard contractor offboarding. The agreement has a 15-day notice clause; the final invoice prorates to the end date.',step:'Reply with the steps. No escalation needed.',r:'Hi Ravi, you can end the contract from the contractor\'s profile and set Friday as the end date. Their agreement has a 15-day notice clause, so please confirm that with them first. The final invoice is prorated to the end date and paid in the next payment cycle.'},
+{a:'pine',t:'07:30',q:'How do we send laptops to new hires?',cat:'How-to',u:'P3',se:'positive',ai:'Answered by a help-centre article. Pinecrest uses 3 of 7 modules and hires in 11 countries, so equipment is an adoption opportunity.',step:'Send the article and offer a 20-minute equipment walkthrough.',r:'Hi Sam, you can order and ship equipment for new hires from the platform. Here\'s the step-by-step guide. If it helps, I can walk your ops team through it in 20 minutes next week.'}
+];
+const UP={P1:40,P2:25,P3:10},SEP={negative:15,frustrated:10,confused:5};
+T.forEach(t=>{const a=byId[t.a];t.acc=a;t.renPts=Math.max(0,Math.min(20,20*(180-a.rdays)/150));t.score=Math.round(UP[t.u]+t.renPts+(SEP[t.se]||0)+(t.ch?20:0)+Math.min(10,a.arr/10))});
+let ord='ai',tsel=0;
+const rT=()=>{const L=[...T].sort(ord=='ai'?(x,y)=>y.score-x.score:(x,y)=>x.t.localeCompare(y.t));
+ $('tq').tBodies[0].innerHTML=L.map(t=>`<tr tabindex="0" data-i="${T.indexOf(t)}" class="${T.indexOf(t)==tsel?'sel':''}"><td class="n">${ord=='ai'?t.score:t.t}</td><td><b>${t.acc.name}</b></td><td>${t.q}</td><td class="tags">${t.cat} · ${t.u} · ${t.se}${t.ch?' · <span class="red">churn</span>':''}</td><td class="n">$${t.acc.arr}k</td></tr>`).join('');
+ $('tq').tHead.rows[0].cells[0].textContent=ord=='ai'?'Score':'Time';
+ const t=T[tsel];$('tdet').innerHTML=`<h3>${t.acc.name}: ${t.q}</h3><p class="note">Arrived ${t.t} · priority ${t.score} · health ${t.acc.score} · renewal in ${t.acc.rdays} days</p><div class="tcols"><div><p><span class="chip ai">AI read</span>${t.ai}</p><p><span class="chip ai">AI suggests</span>${t.step}</p>${modsHTML(t.acc)}</div><div><h3>Draft reply (written by AI)</h3><div class="draft" id="treply">${t.r}</div><div class="btns"><button class="b copy" data-src="treply">Copy reply</button></div><p><span class="chip me">Me</span>I check the tags, edit the reply and send it myself.</p><details><summary>Prompt I'd use</summary><pre>Classify this customer request for a global payroll and HR platform.
+Return: category, urgency (P1-P3), sentiment, churn language (yes/no),
+days to the account's renewal, one next step, and a holding reply
+under 80 words that promises only what the facts support.
+Account context: {health, ARR, renewal date, modules used, open tickets}
+Request: {text}</pre></details></div></div>`};
+const pickT=e=>{const r=e.target.closest('tr[data-i]');if(r){tsel=+r.dataset.i;rT();const d=$('tdet');if(d.getBoundingClientRect().top>innerHeight*.75)d.scrollIntoView({behavior:'smooth',block:'start'})}};
+$('tq').addEventListener('click',pickT);$('tq').addEventListener('keydown',e=>{if(e.key=='Enter')pickT(e)});
+$('ordAi').onclick=()=>{ord='ai';$('ordAi').setAttribute('aria-pressed','true');$('ordTime').setAttribute('aria-pressed','false');rT()};
+$('ordTime').onclick=()=>{ord='time';$('ordTime').setAttribute('aria-pressed','true');$('ordAi').setAttribute('aria-pressed','false');rT()};
+tsel=T.reduce((b,t,i)=>t.score>T[b].score?i:b,0);rT();
+
+/* copy */
+document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;const txt=$(b.dataset.src).textContent,o=b.textContent;
+ (navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent='Copied'},()=>{b.textContent='Copy blocked: select the text'}).finally(()=>setTimeout(()=>b.textContent=o,1600))});
+
+/* live Claude, when this viewer can use it */
+var S=null;
+async function live(btn,prompt,out){if(!S)return;const keep=out.innerHTML;btn.disabled=true;out.textContent='Thinking…';
+ try{const r=await S(prompt,{cache:false,onText:({text})=>{out.textContent=text}});out.textContent=r.text}
+ catch(e){out.innerHTML=keep;if(e&&e.code=='not_granted'){document.querySelectorAll('.live').forEach(b=>b.hidden=true)}else{const n=document.createElement('p');n.className='note';n.textContent='Claude could not answer just now'+(e&&e.code=='rate_limited'?' (rate limited), try again in a minute.':'.');out.appendChild(n)}}
+ btn.disabled=false}
+try{const u=window.claude&&window.claude.use&&window.claude.use('sample');if(u)u.then(s=>{S=s;if(s)document.querySelectorAll('.live').forEach(b=>b.hidden=false)},()=>{})}catch(e){}
+}
+</script>
+</body></html>
