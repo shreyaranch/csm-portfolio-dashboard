@@ -85,10 +85,6 @@ tr.sel{background:var(--soft);box-shadow:inset 3px 0 0 var(--blue)}
 .st.off{background:var(--redt);color:var(--red)}.st.risk{background:light-dark(#fdf0dc,#3a2c14);color:var(--amber)}.st.on{background:var(--soft);color:var(--blue)}
 .tags{font-size:13px;color:var(--mut)}
 .scroll{overflow-x:auto}
-nav.scroll{display:block;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--bg);z-index:5}.navin{display:flex;gap:6px}.navin a:first-child{margin-left:-12px}
-nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:9px 12px;border-radius:6px}
-nav.scroll a:hover{background:var(--soft)}
-@media(min-width:900px){nav.scroll{position:sticky;top:0}}
 /* operating detail */
 .part{background:var(--soft);border-block:1px solid var(--line)}
 .part h2{font-size:clamp(24px,2.8vw,30px)}
@@ -125,7 +121,7 @@ a{color:inherit}
 .sum{min-width:22ch}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 6px;text-align:right}.stack td::before{content:attr(data-l);font-size:13px;color:var(--mut);text-align:left;flex:none}.facts li{grid-template-columns:minmax(0,1fr)}.sig{grid-template-columns:7.5em minmax(0,1fr) 2em}footer dl{grid-template-columns:minmax(0,1fr)}}
 @page{size:1200px 1700px;margin:36px 0}
-@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}nav.scroll,.btns,.tip,details{display:none!important}.panel,.kpi,tr,.nr,.asks li,#tdet,.grid3>div{break-inside:avoid}h2,h3,.sect{break-after:avoid}.band{padding-block:24px}}
+@media print{*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.btns,.tip,details{display:none!important}.panel,.kpi,tr,.nr,.asks li,#tdet,.grid3>div{break-inside:avoid}h2,h3,.sect{break-after:avoid}.band{padding-block:24px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').tHead?.rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -164,8 +160,6 @@ a{color:inherit}
     </div>
   </div>
 </div></header>
-
-<nav class="scroll" aria-label="Sections"><div class="wrap navin"><a href="#summary">Summary</a><a href="#triage">My tickets</a></div></nav>
 
 
 <section class="band" id="triage"><div class="wrap">
