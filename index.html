@@ -177,8 +177,8 @@ a{color:inherit}
 <footer class="band"><div class="wrap">
   <h3 style="margin-bottom:10px">Definitions</h3>
   <dl>
-    <dt>Gross revenue retention</dt><dd>(ARR on 1 Jan − contraction − churn) ÷ ARR on 1 Jan. Expansion excluded.</dd>
-    <dt>Net revenue retention</dt><dd>(ARR on 1 Jan + expansion − contraction − churn) ÷ ARR on 1 Jan, for the same accounts.</dd>
+    <dt>Gross revenue retention (GRR)</dt><dd>(ARR on 1 Jan − contraction − churn) ÷ ARR on 1 Jan. Expansion excluded.</dd>
+    <dt>Net revenue retention (NRR)</dt><dd>(ARR on 1 Jan + expansion − contraction − churn) ÷ ARR on 1 Jan, for the same accounts.</dd>
     <dt>ARR at risk</dt><dd>ARR of accounts with a health score under 55.</dd>
     <dt>Health score</dt><dd>Weighted average of adoption, support load, payroll accuracy, sentiment and growth, each 0 to 100.</dd>
     <dt>Urgency (P1–P3)</dt><dd>How fast a ticket needs action. P1: payroll is wrong or a renewal is at risk. P2: the customer is waiting on something with a date. P3: a how-to question with no deadline.</dd>
@@ -201,8 +201,8 @@ const ACC=[98.6,98.9,98.4,98.8,99,98.7,98.5,98.2,97.9,97.4,97.1];
 const TIX=[241,226,238,229,244,236,231,247,252,233,312];
 const FR=[97,96,97,96,97,98,97,98,97,97,91];
 const KP=[{l:'Portfolio ARR',v:'$632k',d:'+8.2% since 1 Jan',g:1,t:'12 accounts',s:ARRS},
-{l:'Net revenue retention',v:'108.2%',d:'Target 105%',g:1,t:'Year to date',s:NRRS},
-{l:'Gross revenue retention',v:'94.9%',d:'Target 95%, 0.1 pt short',g:0,t:'Year to date, falling since Jan',s:GRRS},
+{l:'Net revenue retention (NRR)',v:'108.2%',d:'Target 105%',g:1,t:'Year to date',s:NRRS},
+{l:'Gross revenue retention (GRR)',v:'94.9%',d:'Target 95%, 0.1 pt short',g:0,t:'Year to date, falling since Jan',s:GRRS},
 {l:'ARR at risk',v:'$245k',d:'5× June\'s $49k',g:0,t:'39% of ARR, 3 accounts',s:RISK},
 {l:'Payroll runs, no corrections',v:'97.1%',d:'Target 98%',g:0,t:'November · owned by payroll ops',s:ACC},
 {l:'Replies within 1 business day',v:'91%',d:'Target 95%',g:0,t:'November, my customer emails',s:FR}];
